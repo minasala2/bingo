@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetry Bingo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .center { min-height: 100%; display: grid; place-items: center; }
+  .title { font-size: 44px; color: var(--accent); }
+  .sub { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .big { font-size: 22px; padding: 18px 40px; }
+
+  .hud { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .chip { background: var(--panel); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .call {
+    text-align: center;
+    background: var(--panel);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .call .label { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .call .type { font-family: var(--display); font-size: 42px; font-weight: 800; color: var(--warm); line-height: 1.1; }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .cell {
+    background: var(--panel-2);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 8px 6px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 500;
+    min-height: 104px;
+    transition: transform .12s;
+  }
+  .cell svg { width: 100%; max-width: 110px; height: auto; color: var(--accent); }
+  .cell:active { transform: scale(.97); }
+  .cell.marked { background: var(--accent); color: var(--accent-ink); }
+  .cell.marked svg { color: var(--accent-ink); }
+  .cell.bingo { box-shadow: 0 0 0 4px var(--warm) inset; }
+  .cell.wrong { animation: shake .35s; background: var(--bad); }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .feedback { min-height: 28px; text-align: center; font-weight: 700; margin-top: 12px; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  .bingo-flash { font-family: var(--display); font-size: 30px; color: var(--warm); text-align: center; min-height: 40px; }
+
+  .result-score { font-family: var(--display); font-size: 64px; color: var(--accent); line-height: 1; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .result-grid .panel { text-align: center; padding: 16px; background: var(--panel-2); }
+  .review { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .review td { padding: 6px 8px; border-bottom: 1px solid var(--panel-2); }
+  .ok { color: var(--good); font-weight: 700; }
+  .no { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="screen-name" class="center">
+  <div class="wrap" style="width:100%; max-width:460px">
+    <div id="cfgBanner" class="banner hidden">The game is not connected yet. Tell your lab assistant.</div>
+    <div class="panel stack">
+      <div class="sub">DSP Lab 6</div>
+      <h1 class="title">Symmetry Bingo</h1>
+      <label for="nameInput">Write your full name. Your mark depends on it.</label>
+      <input id="nameInput" type="text" autocomplete="name" placeholder="e.g. Mina Salar" maxlength="40">
+      <button id="nameBtn" class="big" type="button">Continue</button>
+      <div id="nameErr" class="muted"></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-menu" class="center hidden">
+  <div class="wrap" style="width:100%; max-width:460px">
+    <div class="panel stack" style="text-align:center">
+      <div class="sub">Ready, <span id="menuName"></span>?</div>
+      <h1 class="title">Symmetry Bingo</h1>
+      <p class="muted" style="margin:0">A type is called: <b>Even</b>, <b>Odd</b> or <b>Neither</b>. Tap a square that matches. Every right tap is a point. Fastest with the most points wins.</p>
+      <button id="startBtn" class="big" type="button">Start</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-game" class="hidden">
+  <div class="wrap">
+    <div class="hud">
+      <span class="chip" id="hudName"></span>
+      <span class="chip">Round <span id="hudRound">1</span>/<span id="hudTotal">9</span></span>
+      <span class="chip">✓ <span id="hudScore">0</span></span>
+      <span class="chip" id="hudTime">0:00.0</span>
+    </div>
+    <div class="call" aria-live="polite">
+      <div class="label">Find a signal that is</div>
+      <div class="type" id="callType">Even</div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="bingo-flash" id="bingoFlash"></div>
+  </div>
+</div>
+
+<div id="screen-result" class="hidden">
+  <div class="wrap stack">
+    <div class="panel stack" style="text-align:center">
+      <div class="sub">Finished, <span id="resName"></span></div>
+      <div class="result-score"><span id="resScore">0</span>/<span id="resTotal">9</span></div>
+      <div class="muted">correct answers</div>
+    </div>
+    <div class="result-grid">
+      <div class="panel"><div class="muted">Time</div><h2 id="resTime">–</h2></div>
+      <div class="panel"><div class="muted">Bingo lines</div><h2 id="resLines">0</h2></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:8px">Your answers</h3>
+      <table class="review" id="review"></table>
+    </div>
+    <p class="muted" style="text-align:center">Look at the big screen for the leaderboard.</p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

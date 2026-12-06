@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetry Bingo Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .dash { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+  .top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .top h1 { font-size: 46px; color: var(--accent); }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat { background: var(--panel); border-radius: 14px; padding: 10px 18px; text-align: center; }
+  .stat b { display: block; font-family: var(--display); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 22px; }
+  th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 14px; }
+  td { background: var(--panel); padding: 12px 14px; font-variant-numeric: tabular-nums; }
+  td:first-child { border-radius: 12px 0 0 12px; width: 64px; font-family: var(--display); font-weight: 800; color: var(--warm); }
+  td:last-child { border-radius: 0 12px 12px 0; }
+  tr.first td { background: #2b4a2f; }
+  tr.first td:first-child::after { content: " 🏆"; }
+  .bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .pill { font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--panel-2); color: var(--muted); white-space: nowrap; }
+  .pill.done { background: var(--good); color: #082611; }
+  .pill.play { background: var(--warm); color: #2a1700; }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  #qr { background: #fff; padding: 12px; border-radius: 12px; display: grid; place-items: center; }
+  .link { font-family: var(--mono); font-size: 14px; word-break: break-all; color: var(--accent); }
+  .empty { text-align: center; color: var(--muted); padding: 40px; font-size: 20px; }
+  .confirm { display: flex; gap: 8px; flex-wrap: wrap; }
+  .danger { background: var(--bad); color: #fff; }
+  @media (max-width: 900px) { .dash { grid-template-columns: 1fr; } table { font-size: 18px; } }
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="top">
+    <div>
+      <div class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-size:14px">DSP Lab 6 · live leaderboard</div>
+      <h1>Symmetry Bingo</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sJoined">0</b><span>joined</span></div>
+      <div class="stat"><b id="sPlaying">0</b><span>playing</span></div>
+      <div class="stat"><b id="sDone">0</b><span>finished</span></div>
+    </div>
+  </div>
+
+  <main>
+    <div id="cfgBanner" class="banner hidden">Firebase is not set up yet. Add the config to firebase-config.js.</div>
+    <table aria-label="Leaderboard">
+      <thead><tr><th>#</th><th>Name</th><th>Correct</th><th>Time</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty">Waiting for students to join…</div>
+  </main>
+
+  <aside class="side">
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Join the game</h3>
+      <div id="qr"></div>
+      <p class="link" id="joinLink" style="margin:10px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:6px">Ranking rule</h3>
+      <p class="muted" style="margin:0">Most correct answers first. If two students tie, the faster time wins.</p>
+    </div>
+    <div class="panel stack" style="display:flex;flex-direction:column;gap:10px">
+      <h3>New round</h3>
+      <p class="muted" style="margin:0">Clears every name and score from the board.</p>
+      <button id="clearBtn" class="ghost" type="button">Clear the board</button>
+      <div id="confirmBox" class="confirm hidden">
+        <button id="confirmYes" class="danger" type="button">Yes, delete all results</button>
+        <button id="confirmNo" class="ghost" type="button">Cancel</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const joinUrl = new URL('./', location.href).href;
+  $('joinLink').textContent = joinUrl;
+  try { new QRCode($('qr'), { text: joinUrl, width: 240, height: 240 }); } catch (e) {}
+
+  const db = initDb();
+  if (!db) { $('cfgBanner').classList.remove('hidden'); return; }
+
+  let players = [];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function render() {
+    const ranked = rankPlayers(players, Date.now());
+    const done = players.filter(p => p.finished).length;
+    const playing = players.filter(p => p.startedAt && !p.finished).length;
+    $('sJoined').textContent = players.length;
+    $('sPlaying').textContent = playing;
+    $('sDone').textContent = done;
+    $('empty').classList.toggle('hidden', players.length > 0);
+    $('rows').innerHTML = ranked.map((p, i) => {
+      const total = p.total || TOTAL_ROUNDS;
+      const pct = Math.round(100 * (p.answered || 0) / total);
+      let status = '<span class="pill">Waiting</span>';
+      if (p.finished) status = '<span class="pill done">Finished</span>';
+      else if (p.disconnected) status = '<span class="pill">Left</span>';
+      else if (p.startedAt) status = '<span class="pill play">Playing</span>';
+      return `<tr class="${i === 0 && p.finished ? 'first' : ''}">
+        <td>${i + 1}</td>
+        <td>${esc(p.name || '—')}<div class="bar"><i style="width:${pct}%"></i></div></td>
+        <td>${p.score || 0} / ${total}</td>
+        <td>${fmtTime(p.elapsed)}</td>
+        <td>${status}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  db.ref('bingo/players').on('value', snap => {
+    const v = snap.val() || {};
+    players = Object.entries(v).map(([id, p]) => ({ id, ...p }));
+    render();
+  });
+  setInterval(render, 500); // keep running times ticking
+
+  $('clearBtn').addEventListener('click', () => $('confirmBox').classList.remove('hidden'));
+  $('confirmNo').addEventListener('click', () => $('confirmBox').classList.add('hidden'));
+  $('confirmYes').addEventListener('click', () => {
+    db.ref('bingo/players').remove();
+    $('confirmBox').classList.add('hidden');
+  });
+})();
+</script>
+</body>
+</html>
