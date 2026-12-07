@@ -7,7 +7,14 @@
   const screens = ['screen-name', 'screen-menu', 'screen-game', 'screen-result'];
   const show = id => screens.forEach(s => $(s).classList.toggle('hidden', s !== id));
 
-  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const LINES = (() => {
+    const k = BOARD_SIZE, L = [];
+    for (let r = 0; r < k; r++) L.push([...Array(k)].map((_, c) => r * k + c));
+    for (let c = 0; c < k; c++) L.push([...Array(k)].map((_, r) => r * k + c));
+    L.push([...Array(k)].map((_, i) => i * k + i));
+    L.push([...Array(k)].map((_, i) => i * k + (k - 1 - i)));
+    return L;
+  })();
 
   let name = '';
   let playerRef = null;
@@ -20,6 +27,7 @@
   let timer = null;
   let locked = false;
   let bingoLines = 0;
+  let penaltyMs = 0;
   const history = [];
 
   function shuffle(a) {
@@ -39,6 +47,7 @@
       answered: history.length,
       total: TOTAL_ROUNDS,
       startedAt: startedAt || null,
+      penaltyMs,
       updatedAt: firebase.database.ServerValue.TIMESTAMP,
       ...extra
     }).catch(() => {});
@@ -69,14 +78,14 @@
   $('startBtn').addEventListener('click', () => {
     card = shuffle(SIGNALS);
     marked = new Array(card.length).fill(false);
-    round = 0; score = 0; bingoLines = 0; history.length = 0;
+    round = 0; score = 0; bingoLines = 0; penaltyMs = 0; history.length = 0;
     startedAt = Date.now();
     save({ startedAt, finished: false });
     $('hudName').textContent = name;
     $('hudTotal').textContent = TOTAL_ROUNDS;
     drawBoard();
     show('screen-game');
-    timer = setInterval(() => { $('hudTime').textContent = fmtTime(Date.now() - startedAt); }, 100);
+    timer = setInterval(() => { $('hudTime').textContent = fmtTime(Date.now() - startedAt + penaltyMs); }, 100);
     nextRound();
   });
 
@@ -100,7 +109,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cell' + (marked[i] ? ' marked' : '') + (winning.has(i) ? ' bingo' : '');
-      b.innerHTML = `${miniStem(s)}<span>${s.name}</span>`;
+      b.innerHTML = `<span>${s.name}</span>`;
       b.setAttribute('aria-label', `${s.name}${marked[i] ? ', marked' : ''}`);
       b.disabled = marked[i];
       b.addEventListener('click', () => pick(i, b));
@@ -129,7 +138,8 @@
       drawBoard();
     } else {
       el.classList.add('wrong');
-      $('feedback').textContent = `Not quite: ${s.name} is ${s.type}.`;
+      penaltyMs += PENALTY_MS;
+      $('feedback').textContent = `Not quite: ${s.name} is ${s.type}. +5 s`;
       $('feedback').className = 'feedback bad';
     }
     save({ bingoLines });
@@ -141,7 +151,8 @@
     locked = true;
     const answer = card.find((sig, i) => !marked[i] && sig.type === call);
     history.push({ call, picked: null, actual: null, right: false, answer: answer ? answer.name : '' });
-    $('feedback').textContent = answer ? `Skipped. ${answer.name} was ${call}.` : 'Skipped.';
+    penaltyMs += PENALTY_MS;
+    $('feedback').textContent = answer ? `Skipped. ${answer.name} was ${call}. +5 s` : 'Skipped. +5 s';
     $('feedback').className = 'feedback bad';
     save({ bingoLines });
     setTimeout(() => { drawBoard(); nextRound(); }, 1800);
@@ -149,13 +160,14 @@
 
   function finish() {
     clearInterval(timer);
-    const timeMs = Date.now() - startedAt;
+    const timeMs = Date.now() - startedAt + penaltyMs;
     save({ finished: true, timeMs, bingoLines, finishedAt: firebase.database.ServerValue.TIMESTAMP });
     if (playerRef) playerRef.onDisconnect().cancel();
     $('resName').textContent = name.split(' ')[0];
     $('resScore').textContent = score;
     $('resTotal').textContent = history.length;
     $('resTime').textContent = fmtTime(timeMs);
+    $('resPenalty').textContent = penaltyMs ? `includes +${penaltyMs / 1000} s penalty` : 'no penalty';
     $('resLines').textContent = bingoLines;
     $('review').innerHTML = history.map((h, k) =>
       `<tr><td>${k + 1}</td><td>Call: ${h.call}</td><td>${h.picked ? `${h.picked} is ${h.actual}` : `Skipped (answer: ${h.answer})`}</td><td class="${h.right ? 'ok' : 'no'}">${h.right ? '✓' : '✗'}</td></tr>`
