@@ -3,15 +3,15 @@
 const N_RANGE = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 
 const SIGNALS = [
-  { id: 's1', name: 'n',       f: n => n,                type: 'Odd' },
-  { id: 's2', name: '|n|',     f: n => Math.abs(n),      type: 'Even' },
-  { id: 's3', name: 'n³',      f: n => n ** 3,           type: 'Odd' },
-  { id: 's4', name: 'u(n)',    f: n => (n >= 0 ? 1 : 0), type: 'Neither' },
-  { id: 's5', name: 'n + 1',   f: n => n + 1,            type: 'Neither' },
-  { id: 's6', name: '5 − |n|', f: n => 5 - Math.abs(n),  type: 'Even' },
-  { id: 's7', name: 'δ(n)',    f: n => (n === 0 ? 1 : 0), type: 'Even' },
-  { id: 's8', name: 'n²',      f: n => n * n,            type: 'Even' },
-  { id: 's9', name: 'sign(n)', f: n => Math.sign(n),     type: 'Odd' }
+  { id: 's1', name: 'n² − 4',   f: n => n * n - 4,            type: 'Even' },
+  { id: 's2', name: '|n| − 2',  f: n => Math.abs(n) - 2,      type: 'Even' },
+  { id: 's3', name: '3',        f: n => 3,                    type: 'Even' },
+  { id: 's4', name: '−n',       f: n => -n,                   type: 'Odd' },
+  { id: 's5', name: '2n',       f: n => 2 * n,                type: 'Odd' },
+  { id: 's6', name: 'n³ − n',   f: n => n ** 3 - n,           type: 'Odd' },
+  { id: 's7', name: 'n + 2',    f: n => n + 2,                type: 'Neither' },
+  { id: 's8', name: 'u(n − 1)', f: n => (n >= 1 ? 1 : 0),     type: 'Neither' },
+  { id: 's9', name: 'n² + n',   f: n => n * n + n,            type: 'Neither' }
 ];
 
 const TOTAL_ROUNDS = SIGNALS.length; // one call per square
