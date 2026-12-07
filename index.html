@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
   .center { min-height: 100%; display: grid; place-items: center; }
   .title { font-size: 44px; color: var(--accent); }
@@ -26,7 +26,7 @@
   }
   .call .label { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
   .call .type { font-family: var(--display); font-size: 42px; font-weight: 800; color: var(--warm); line-height: 1.1; }
-  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .cell {
     background: var(--panel-2);
     color: var(--ink);
@@ -34,11 +34,11 @@
     padding: 8px 6px 10px;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
     font-family: var(--body);
-    font-size: clamp(12px, 3.5vw, 20px);
+    font-size: clamp(13px, 4vw, 20px);
     font-weight: 700;
     white-space: nowrap;
     padding-left: 2px; padding-right: 2px;
-    min-height: 74px;
+    min-height: 104px;
     justify-content: center;
     transition: transform .12s;
   }
@@ -84,7 +84,7 @@
     <div class="panel stack" style="text-align:center">
       <div class="sub">Ready, <span id="menuName"></span>?</div>
       <h1 class="title">Symmetry Bingo</h1>
-      <p class="muted" style="margin:0">A type is called: <b>Even</b>, <b>Odd</b> or <b>Neither</b>. Tap a square that matches. 16 rounds. Every right tap is a point. A wrong tap or a skip adds 5 seconds to your time. Most points wins; the faster time breaks a tie.</p>
+      <p class="muted" style="margin:0">A type is called: <b>Even</b>, <b>Odd</b> or <b>Neither</b>. Tap a square that matches. 9 rounds. Every right tap is a point. A wrong tap or a skip adds 5 seconds to your time. Most points wins; the faster time breaks a tie.</p>
       <button id="startBtn" class="big" type="button">Start</button>
     </div>
   </div>
@@ -94,7 +94,7 @@
   <div class="wrap">
     <div class="hud">
       <span class="chip" id="hudName"></span>
-      <span class="chip">Round <span id="hudRound">1</span>/<span id="hudTotal">16</span></span>
+      <span class="chip">Round <span id="hudRound">1</span>/<span id="hudTotal">9</span></span>
       <span class="chip">✓ <span id="hudScore">0</span></span>
       <span class="chip" id="hudTime">0:00.0</span>
     </div>
@@ -113,7 +113,7 @@
   <div class="wrap stack">
     <div class="panel stack" style="text-align:center">
       <div class="sub">Finished, <span id="resName"></span></div>
-      <div class="result-score"><span id="resScore">0</span>/<span id="resTotal">16</span></div>
+      <div class="result-score"><span id="resScore">0</span>/<span id="resTotal">9</span></div>
       <div class="muted">correct answers</div>
     </div>
     <div class="result-grid">
@@ -130,8 +130,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="common.js"></script>
-<script src="game.js"></script>
+<script src="firebase-config.js?v=4"></script>
+<script src="common.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

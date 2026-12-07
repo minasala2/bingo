@@ -109,7 +109,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cell' + (marked[i] ? ' marked' : '') + (winning.has(i) ? ' bingo' : '');
-      b.innerHTML = `<span>${s.name}</span>`;
+      b.innerHTML = `${miniStem(s)}<span>${s.name}</span>`;
       b.setAttribute('aria-label', `${s.name}${marked[i] ? ', marked' : ''}`);
       b.disabled = marked[i];
       b.addEventListener('click', () => pick(i, b));

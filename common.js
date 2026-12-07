@@ -3,26 +3,19 @@
 const N_RANGE = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 
 const SIGNALS = [
-  { id: 'e1', name: 'n² − 4',          f: n => n * n - 4,                       type: 'Even' },
-  { id: 'e2', name: '|n| − 2',         f: n => Math.abs(n) - 2,                 type: 'Even' },
-  { id: 'e3', name: '3',               f: n => 3,                               type: 'Even' },
-  { id: 'e4', name: '(−1)ⁿ',           f: n => (Math.abs(n) % 2 === 0 ? 1 : -1), type: 'Even' },
-  { id: 'e5', name: 'n⁴ − 3n²',        f: n => n ** 4 - 3 * n * n,              type: 'Even' },
-  { id: 'e6', name: 'u(n) + u(−n)',    f: n => (n >= 0 ? 1 : 0) + (n <= 0 ? 1 : 0), type: 'Even' },
-  { id: 'o1', name: '−n',              f: n => -n,                              type: 'Odd' },
-  { id: 'o2', name: '2n',              f: n => 2 * n,                           type: 'Odd' },
-  { id: 'o3', name: 'n³ − n',          f: n => n ** 3 - n,                      type: 'Odd' },
-  { id: 'o4', name: 'n · |n|',         f: n => n * Math.abs(n),                 type: 'Odd' },
-  { id: 'o5', name: 'u(n) − u(−n)',    f: n => (n >= 0 ? 1 : 0) - (n <= 0 ? 1 : 0), type: 'Odd' },
-  { id: 'x1', name: 'n + 2',           f: n => n + 2,                           type: 'Neither' },
-  { id: 'x2', name: 'u(n − 1)',        f: n => (n >= 1 ? 1 : 0),                type: 'Neither' },
-  { id: 'x3', name: 'n² + n',          f: n => n * n + n,                       type: 'Neither' },
-  { id: 'x4', name: '(n + 1)²',        f: n => (n + 1) ** 2,                    type: 'Neither' },
-  { id: 'x5', name: 'n³ + 1',          f: n => n ** 3 + 1,                      type: 'Neither' }
+  { id: 'e1', name: '(−1)ⁿ',        f: n => (Math.abs(n) % 2 === 0 ? 1 : -1),   type: 'Even' },
+  { id: 'e2', name: 'u(n) + u(−n)', f: n => (n >= 0 ? 1 : 0) + (n <= 0 ? 1 : 0), type: 'Even' },
+  { id: 'e3', name: 'n⁴ − 3n²',     f: n => n ** 4 - 3 * n * n,                type: 'Even' },
+  { id: 'o1', name: 'n · |n|',      f: n => n * Math.abs(n),                   type: 'Odd' },
+  { id: 'o2', name: 'u(n) − u(−n)', f: n => (n >= 0 ? 1 : 0) - (n <= 0 ? 1 : 0), type: 'Odd' },
+  { id: 'o3', name: 'n³ − n',       f: n => n ** 3 - n,                        type: 'Odd' },
+  { id: 'x1', name: '(n + 1)²',     f: n => (n + 1) ** 2,                      type: 'Neither' },
+  { id: 'x2', name: 'n³ + 1',       f: n => n ** 3 + 1,                        type: 'Neither' },
+  { id: 'x3', name: 'u(n − 1)',     f: n => (n >= 1 ? 1 : 0),                  type: 'Neither' }
 ];
 
 const TOTAL_ROUNDS = SIGNALS.length; // one call per square
-const BOARD_SIZE = 4;
+const BOARD_SIZE = 3;
 const PENALTY_MS = 5000; // added to the time for each wrong answer or skip
 
 function firebaseReady() {
@@ -66,7 +59,6 @@ function miniStem(sig) {
   const sy = v => P + (hi - v) / span * (H - 2 * P);
   const z = sy(0);
   let g = `<line x1="${P}" x2="${W - P}" y1="${z}" y2="${z}" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>`;
-  g += `<line x1="${sx(5)}" x2="${sx(5)}" y1="${P}" y2="${H - P}" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="2 2"/>`;
   xs.forEach((v, i) => {
     g += `<line x1="${sx(i)}" x2="${sx(i)}" y1="${z}" y2="${sy(v)}" stroke="currentColor" stroke-width="1.6"/>`;
     g += `<circle cx="${sx(i)}" cy="${sy(v)}" r="2.3" fill="currentColor"/>`;
