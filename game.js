@@ -136,6 +136,17 @@
     setTimeout(() => { drawBoard(); nextRound(); }, right ? 700 : 1300);
   }
 
+  $('skipBtn').addEventListener('click', () => {
+    if (locked) return;
+    locked = true;
+    const answer = card.find((sig, i) => !marked[i] && sig.type === call);
+    history.push({ call, picked: null, actual: null, right: false, answer: answer ? answer.name : '' });
+    $('feedback').textContent = answer ? `Skipped. ${answer.name} was ${call}.` : 'Skipped.';
+    $('feedback').className = 'feedback bad';
+    save({ bingoLines });
+    setTimeout(() => { drawBoard(); nextRound(); }, 1800);
+  });
+
   function finish() {
     clearInterval(timer);
     const timeMs = Date.now() - startedAt;
@@ -147,7 +158,7 @@
     $('resTime').textContent = fmtTime(timeMs);
     $('resLines').textContent = bingoLines;
     $('review').innerHTML = history.map((h, k) =>
-      `<tr><td>${k + 1}</td><td>Call: ${h.call}</td><td>${h.picked} is ${h.actual}</td><td class="${h.right ? 'ok' : 'no'}">${h.right ? '✓' : '✗'}</td></tr>`
+      `<tr><td>${k + 1}</td><td>Call: ${h.call}</td><td>${h.picked ? `${h.picked} is ${h.actual}` : `Skipped (answer: ${h.answer})`}</td><td class="${h.right ? 'ok' : 'no'}">${h.right ? '✓' : '✗'}</td></tr>`
     ).join('');
     show('screen-result');
   }
